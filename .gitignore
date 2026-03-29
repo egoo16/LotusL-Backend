@@ -43,3 +43,10 @@ coverage/
 
 # Optional eslint cache
 .eslintcache
+
+# Google OAuth credentials
+*.json
+!package-lock.json
+
+# Windows temp file
+nul
