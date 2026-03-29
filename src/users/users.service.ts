@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
@@ -138,7 +138,12 @@ export class UsersService {
   }
 
   async updatePassword(id: string, updatePasswordDto: UpdatePasswordDto): Promise<User> {
-    const user = await this.findById(id);
+    // Validar que las contraseñas nuevas coincidan
+    if (updatePasswordDto.newPassword !== updatePasswordDto.confirmPassword) {
+      throw new BadRequestException('Las contraseñas nuevas no coinciden');
+    }
+
+    const user = await this.findByIdWithPassword(id);
     
     if (!user) {
       throw new NotFoundException('Usuario no encontrado');
@@ -151,6 +156,23 @@ export class UsersService {
 
     user.password = await bcrypt.hash(updatePasswordDto.newPassword, BCRYPT_ROUNDS);
     return this.usersRepository.save(user);
+  }
+
+  private async findByIdWithPassword(id: string): Promise<User | null> {
+    return this.usersRepository.findOne({
+      where: { id },
+      select: [
+        'id',
+        'email',
+        'password',
+        'firstName',
+        'lastName',
+        'role',
+        'isActive',
+        'provider',
+        'profileImage',
+      ],
+    });
   }
 
   async validatePassword(user: User, password: string): Promise<boolean> {
