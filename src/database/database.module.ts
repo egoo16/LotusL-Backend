@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { User } from '../users/entities/user.entity';
 import { Address } from '../addresses/entities/address.entity';
+import { Book, BookListing, CartItem, Category, Image } from '../books/entities';
 
 @Module({
   imports: [
@@ -17,7 +18,7 @@ import { Address } from '../addresses/entities/address.entity';
         password: configService.get('DATABASE_PASSWORD', ''),
         database: configService.get('DATABASE_NAME', 'lotusl'),
         // Cargar entities explícitamente (más confiable que glob con ts-node-dev)
-        entities: [User, Address],
+        entities: [User, Address, Book, BookListing, CartItem, Category, Image],
         // Las migraciones se corren manualmente con npm run migration:run
         migrationsRun: false,
         synchronize: false,
